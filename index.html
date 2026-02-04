@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Aqui - Reproducción Automática</title>
+    
+    <script>(function(s){s.dataset.zone='10273232',s.src='https://al5sm.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+    
+    <script>(function(s){s.dataset.zone='10273223',s.src='https://groleegni.net/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+
+    <style>
+        body {
+            background-color: #121212;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+        .video-container {
+            width: 90%;
+            max-width: 800px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border-radius: 8px;
+            overflow: hidden;
+            background: #000;
+            position: relative;
+        }
+        video {
+            width: 100%;
+            display: block;
+        }
+        /* Capa transparente que cubre todo el video */
+        .overlay-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: transparent;
+            cursor: pointer;
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        /* Mensaje en la capa transparente */
+        .overlay-message {
+            background-color: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            text-align: center;
+            animation: pulse 2s infinite;
+        }
+        .overlay-layer.hidden {
+            display: none;
+        }
+        /* Animación para el mensaje */
+        @keyframes pulse {
+            0% { opacity: 0.7; }
+            50% { opacity: 1; }
+            100% { opacity: 0.7; }
+        }
+        /* Botón de reproducción estilizado */
+        .play-indicator {
+            width: 80px;
+            height: 80px;
+            background-color: rgba(0, 0, 0, 0.7);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .play-indicator::after {
+            content: '';
+            width: 0;
+            height: 0;
+            border-left: 25px solid white;
+            border-top: 15px solid transparent;
+            border-bottom: 15px solid transparent;
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="video-container">
+        <!-- Capa transparente que cubre todo el video -->
+        <div class="overlay-layer" id="overlayLayer">
+            <div class="overlay-content">
+                <div class="play-indicator"></div>
+                <div class="overlay-message">Reproduciendo automáticamente...</div>
+            </div>
+        </div>
+        
+        <video id="videoPlayer" controls poster="https://via.placeholder.com/800x450?text=Cargando+Video...">
+            <source src="https://qu.ax/njh55.mp4" type="video/mp4">
+            Tu navegador no soporta la reproducción de videos en HTML5.
+        </video>
+    </div>
+
+    <script>
+        // Esperar a que el DOM esté completamente cargado
+        document.addEventListener('DOMContentLoaded', function() {
+            const video = document.getElementById('videoPlayer');
+            const overlayLayer = document.getElementById('overlayLayer');
+            
+            // Configurar el evento de clic en la capa transparente
+            overlayLayer.addEventListener('click', function() {
+                // Quitar la capa transparente
+                overlayLayer.classList.add('hidden');
+                
+                // Intentar reproducir el video
+                playVideo();
+            });
+            
+            // Función para reproducir el video
+            function playVideo() {
+                // Intentar reproducir con sonido
+                let playPromise = video.play();
+                
+                if (playPromise !== undefined) {
+                    playPromise.then(function() {
+                        // Reproducción exitosa
+                        console.log("Video reproducido exitosamente");
+                    }).catch(function(error) {
+                        // Si falla la reproducción con sonido, intentar sin sonido
+                        console.log("Intentando reproducción sin sonido...");
+                        video.muted = true;
+                        
+                        let mutedPlayPromise = video.play();
+                        
+                        if (mutedPlayPromise !== undefined) {
+                            mutedPlayPromise.then(function() {
+                                // Reproducción sin sonido exitosa
+                                console.log("Video reproducido sin sonido");
+                                
+                                // Intentar activar el sonido después de un momento
+                                setTimeout(function() {
+                                    video.muted = false;
+                                }, 1000);
+                            }).catch(function(error) {
+                                console.log("La reproducción automática falló:", error);
+                            });
+                        }
+                    });
+                }
+            }
+            
+            // Simular un clic automático después de que la página se cargue
+            // Esperamos un momento para que todo esté listo
+            setTimeout(function() {
+                // Cambiar el mensaje para indicar que se está reproduciendo
+                const messageElement = document.querySelector('.overlay-message');
+                if (messageElement) {
+                    messageElement.textContent = "Reproduciendo...";
+                }
+                
+                // Simular clic automático en la capa transparente
+                console.log("Simulando clic automático...");
+                overlayLayer.click();
+                
+                // También podemos quitar la capa después de 2 segundos por si el clic no funciona
+                setTimeout(function() {
+                    if (!overlayLayer.classList.contains('hidden')) {
+                        overlayLayer.classList.add('hidden');
+                        playVideo();
+                    }
+                }, 2000);
+                
+            }, 1500); // 1.5 segundos después de cargar la página
+            
+            // También intentamos la reproducción cuando el video se puede reproducir
+            video.addEventListener('canplay', function() {
+                console.log("Video listo para reproducir");
+            });
+            
+            // Ocultar la capa cuando el video comienza a reproducirse
+            video.addEventListener('play', function() {
+                overlayLayer.classList.add('hidden');
+            });
+            
+            // Si hay un error al cargar el video, también quitamos la capa
+            video.addEventListener('error', function() {
+                overlayLayer.classList.add('hidden');
+                console.error("Error al cargar el video");
+            });
+        });
+    </script>
+
+</body>
+</html>
